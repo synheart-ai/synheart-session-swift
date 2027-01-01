@@ -32,7 +32,7 @@ Standalone Swift SDK for Synheart Session — real-time session capture with on-
 ```swift
 // Package.swift
 dependencies: [
-    .package(url: "https://github.com/synheart-ai/synheart-session-swift.git", from: "0.3.0")
+    .package(url: "https://github.com/synheart-ai/synheart-session-swift.git", from: "0.4.0")
 ]
 ```
 
