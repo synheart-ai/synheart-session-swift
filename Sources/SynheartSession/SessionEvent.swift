@@ -92,3 +92,42 @@ public enum SessionEvent {
         }
     }
 }
+
+extension SessionEvent {
+    /// Reads the wire-format dictionary ``toDictionary()`` writes; `nil` when it
+    /// is not a session event or lacks its session id.
+    public init?(from map: [String: Any]) {
+        guard let type = map["type"] as? String,
+              let sessionId = map["session_id"] as? String else { return nil }
+        let seq = (map["seq"] as? NSNumber)?.intValue ?? 0
+        let emittedAtMs = (map["emitted_at_ms"] as? NSNumber)?.int64Value ?? 0
+        let metrics = map["metrics"] as? [String: Any] ?? [:]
+        let behavior = map["behavior"] as? [String: Any]
+
+        switch type {
+        case "session_started":
+            self = .sessionStarted(
+                sessionId: sessionId,
+                startedAtMs: (map["started_at_ms"] as? NSNumber)?.int64Value ?? 0
+            )
+        case "session_frame":
+            self = .sessionFrame(sessionId: sessionId, seq: seq, emittedAtMs: emittedAtMs,
+                                 metrics: metrics, behavior: behavior)
+        case "session_summary":
+            self = .sessionSummary(
+                sessionId: sessionId,
+                durationActualSec: (map["duration_actual_sec"] as? NSNumber)?.intValue ?? 0,
+                metrics: metrics, behavior: behavior
+            )
+        case "session_error":
+            let code = (map["error_code"] as? String).flatMap(SessionErrorCode.init(rawValue:))
+            self = .sessionError(sessionId: sessionId, code: code ?? .invalidState,
+                                 message: map["message"] as? String ?? "")
+        case "biosignal_frame":
+            self = .biosignalFrame(sessionId: sessionId, seq: seq, emittedAtMs: emittedAtMs,
+                                   samples: map["samples"] as? [[String: Any]] ?? [])
+        default:
+            return nil
+        }
+    }
+}
