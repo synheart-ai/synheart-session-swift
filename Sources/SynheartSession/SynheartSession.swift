@@ -88,6 +88,7 @@ public class SynheartSession {
             capturedContinuation.finish()
             return stream
         }
+        (provider as? SessionBoundProvider)?.sessionDidStart(config)
 
         // Schedule timers on RunLoop.main explicitly. Tests run async test
         // methods on the cooperative executor where no run loop is pumping,
@@ -147,11 +148,20 @@ public class SynheartSession {
         return SessionStatus(sessionId: cfg.sessionId, active: true, lastSeq: seq)
     }
 
+    /// Whether a companion watch is connected, or `nil` when the provider is not
+    /// a ``WatchBiosignalProvider``.
+    public func getWatchStatus() -> WatchStatus? {
+        (provider as? WatchBiosignalProvider)?.status
+    }
+
     /// Release resources held by this instance.
     public func dispose() {
         guard !disposed else { return }
         disposed = true
         cancelTimers()
+        if let config = config {
+            (provider as? SessionBoundProvider)?.sessionDidStop(config.sessionId)
+        }
         provider.stopStreaming()
         continuation?.finish()
         continuation = nil
@@ -206,6 +216,7 @@ public class SynheartSession {
 
     private func doStop(sessionId: String) {
         cancelTimers()
+        (provider as? SessionBoundProvider)?.sessionDidStop(sessionId)
         provider.stopStreaming()
 
         guard let cfg = config, let buffer = sampleBuffer else { return }

@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **`WatchSessionRelay`: sessions on a companion Apple Watch (iOS).** Sends
+  `start_session` / `stop_session` over WatchConnectivity and streams the
+  watch's events back as typed `SessionEvent`s, with `hrSamples()` and
+  `status`. A watch that can't be reached, or doesn't answer within 10 s, ends
+  the stream with a `.sessionError`. `takesDelegate: false` shares `WCSession`
+  with an app's own delegate.
+- **`WatchBiosignalProvider`: that watch as the heart-rate source of a
+  `SynheartSession`.** Starting and stopping the session starts and stops the
+  watch. A watch error goes to `onWatchError` and does not end the session.
+- `WatchStatus`, `WatchHrSample`, `SynheartSession.getWatchStatus()` and
+  `SessionEvent.init(from:)`.
+
 ## [0.3.0] - 2026-10-02
 
 Minor bump, not a patch: a new `SessionMode` case breaks an exhaustive

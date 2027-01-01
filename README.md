@@ -313,11 +313,30 @@ session.ingestHsiMetrics(sessionId: config.sessionId, hsiMetrics: [
 
 ## Watch Companion App
 
-Real-time HR/HRV from an Apple Watch requires an active `HKWorkoutSession` on the watch, run by a watchOS companion app. This package does not include a WatchConnectivity relay; the companion app and the phone-side relay are separate.
+Real-time HR/HRV from an Apple Watch requires an active `HKWorkoutSession` on the watch, run by a watchOS companion app. The companion app is separate; this package has the phone side.
 
 - [synheart-edge-watch-ios](https://github.com/synheart-ai/synheart-edge-watch-ios) — watchOS companion app (HKWorkoutSession, HKLiveWorkoutBuilder, WCSession relay)
 
 When a session starts on the phone, the companion app starts a workout session on the watch, enabling continuous HR, HRV, and accelerometer streaming back to the phone SDK.
+
+Use the watch as the session's heart-rate source with `WatchBiosignalProvider`:
+
+```swift
+let session = SynheartSession(
+    provider: WatchBiosignalProvider(relay: WatchSessionRelay()) { code, message in
+        // The session goes on without heart rate
+        print("Watch: \(code.rawValue) \(message)")
+    }
+)
+
+session.getWatchStatus()                          // is a watch connected?
+let events = try session.startSession(config: config) // also starts the watch
+try session.stopSession(sessionId: config.sessionId)  // also stops it
+```
+
+The phone owns this session. To have the watch own it and compute the metrics, use `WatchSessionRelay` directly.
+
+iOS allows one `WCSession` delegate per app, and the relay takes it by default. If your app has its own delegate, create the relay with `WatchSessionRelay(takesDelegate: false)` and pass each received message to `relay.handleReceived(_:)`. The watch app must be open for a session to start.
 
 ## Related
 
